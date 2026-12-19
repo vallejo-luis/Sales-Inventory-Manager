@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity">
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Punto de Venta</title>
+</head>
+<body>
+
+<h1>Punto de Venta</h1>
+<a th:href="@{/home}">Volver al Inicio</a>
+
+<div th:if="${param.success}" class="alert alert-success">
+    ¡Compra procesada exitosamente!
+</div>
+<div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+<div class="form-container">
+    <form th:action="@{/cajero/processPurchase}" th:object="${purchaseDTO}" method="post">
+        <div class="form-group">
+            <label for="client">Cliente:</label>
+            <select id="client" th:field="*{clientID}" required>
+                <option value="">Seleccione un cliente</option>
+                <option th:each="clientOpt : ${clients}"
+                        th:value="${clientOpt.id}"
+                        th:text="${clientOpt.firstName + ' ' + clientOpt.lastName}">
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="paymentMethodField">Método de Pago:</label>
+            <select id="paymentMethodField" th:field="*{paymentMethod}" required>
+                <option value="">Seleccione un método</option>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta">Tarjeta</option>
+            </select>
+        </div>
+
+        <h2>Productos</h2>
+        <p>Ingrese la cantidad para cada producto que desea comprar. Deje en 0 si no desea el producto.</p>
+        <table>
+            <thead>
+            <tr>
+                <th>Nombre del Producto</th>
+                <th>Precio Unitario</th>
+                <th>Stock Actual</th>
+                <th>Cantidad a Comprar</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- Iterar sobre allProducts para mostrar info, y usar stat.index para enlazar a purchaseDTO.items -->
+            <tr th:each="product, stat : ${allProducts}">
+                <td th:text="${product.name}">Nombre Producto</td>
+                <td th:text="${#numbers.formatCurrency(product.salePrice)}">Precio</td>
+                <td th:text="${product.stock}">Stock</td>
+                <td>
+                    <!-- Campo oculto para el ID del producto, enlazado al itemDTO correspondiente -->
+                    <input type="hidden" th:field="*{items[__${stat.index}__].productID}" th:value="${product.id}" />
+                    <!-- Campo visible para la cantidad, enlazado al itemDTO correspondiente -->
+                    <input type="number" th:field="*{items[__${stat.index}__].quantity}" min="0" th:max="${product.stock}" style="width: 80px;" />
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <button type="submit">Procesar Compra</button>
+    </form>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity">
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard de Administrador</title>
+</head>
+<body>
+
+<h1>Dashboard de Administrador</h1>
+<a th:href="@{/home}">Volver al Inicio</a>
+
+<h2>Inventario</h2>
+<h3>Añadir Nuevo Producto</h3>
+<form th:action="@{/admin/createProduct}" method="post">
+    <div>
+        <label>Nombre del producto:</label>
+        <input type="text" name="name"/>
+    </div>
+    <div>
+        <label>SKU:</label>
+        <input type="text" name="sku"/>
+    </div>
+    <div>
+        <label>Stock:</label>
+        <input type="number" name="stock"/>
+    </div>
+    <div>
+        <label>Precio de venta:</label>
+        <input type="number" name="salePrice" step="0.01"/>
+    </div>
+    <div>
+        <label>Costo:</label>
+        <input type="number" name="costPrice" step="0.01"/>
+    </div>
+    <button type="submit">Añadir Producto</button>
+
+</form>
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>SKU</th>
+            <th>Stock</th>
+            <th>Precio Venta</th>
+            <th>Costo</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="product : ${products}">
+            <td th:text="${product.id}"></td>
+            <td th:text="${product.name}"></td>
+            <td th:text="${product.sku}"></td>
+            <td th:text="${product.stock}"></td>
+            <td th:text="${product.salePrice}"></td>
+            <td th:text="${product.costPrice}"></td>
+            <td>
+                <form th:action="@{/admin/updateProduct}" method="post">
+                    <input type="hidden" th:name="id" th:value="${product.id}">
+                    <input type="text" th:name="name" th:value="${product.name}">
+                    <input type="text" th:name="sku" th:value="${product.sku}">
+                    <input type="number" th:name="stock" th:value="${product.stock}">
+                    <input type="number" th:name="salePrice" th:value="${product.salePrice}" step="0.01">
+                    <input type="number" th:name="costPrice" th:value="${product.costPrice}" step="0.01">
+                    <button type="submit">Guardar Cambios</button>
+                </form>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Provedores</h2>
+<h3>Añadir Nuevo Provedor</h3>
+<form th:action="@{/admin/createSupplier}" method="post">
+    <div>
+        <label>Nombre del provedor:</label>
+        <input type="text" name="name"/>
+    </div>
+    <div>
+        <label>Persona de contacto:</label>
+        <input type="text" name="contactPerson"/>
+    </div>
+    <div>
+        <label>Email:</label>
+        <input type="text" name="email"/>
+    </div>
+    <div>
+        <label>Número:</label>
+        <input type="text" name="number"/>
+    </div>
+    <button type="submit">Añadir Provedor</button>
+
+</form>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Nombre contacto</th>
+        <th>Email</th>
+        <th>Número</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="suplier : ${suppliers}">
+        <td th:text="${suplier.name}"></td>
+        <td th:text="${suplier.contactPerson}"></td>
+        <td th:text="${suplier.email}"></td>
+        <td th:text="${suplier.phoneNumber}"></td>
+        <td>
+            <form th:action="@{/admin/updateSupplier}" method="post">
+                <input type="hidden" th:name="id" th:value="${suplier.id}">
+                <input type="text" th:name="name" th:value="${suplier.name}">
+                <input type="text" th:name="contactPerson" th:value="${suplier.contactPerson}">
+                <input type="text" th:name="email" th:value="${suplier.email}">
+                <input type="text" th:name="phoneNumber" th:value="${suplier.phoneNumber}">
+                <button type="submit">Guardar Cambios</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+<h2>Gestion de Usuarios</h2>
+
+<h3>Crear Nuevo Usuario</h3>
+<form th:action="@{/admin/createUser}" method="post">
+    <div>
+        <label>Nombre de usuario:</label>
+        <input type="text" name="username"/>
+    </div>
+    <div>
+        <label>Contraseña:</label>
+        <input type="password" name="password"/>
+    </div>
+    <div>
+        <label>Email:</label>
+        <input type="email" name="email"/>
+    </div>
+    <div>
+        <label>Nombre completo:</label>
+        <input type="text" name="fullname"/>
+    </div>
+    <div>
+        <label>Roles:</label>
+        <select name="roles" multiple="multiple">
+            <option value="ROLE_ADMIN">ADMIN</option>
+            <option value="ROLE_CAJERO">CAJERO</option>
+        </select>
+    </div>
+    <button type="submit">Crear Usuario</button>
+
+</form>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Rol</th>
+        <th>Nombre de Usuario</th>
+        <th>Nombre Completo</th>
+        <th>Email</th>
+        <th>Enables</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="user : ${users}">
+        <td th:text="${user.id}"></td>
+        <td th:text="${user.getRoles()}"></td>
+        <td th:text="${user.username}"></td>
+        <td th:text="${user.name}"></td>
+        <td th:text="${user.email}"></td>
+        <td th:text="${user.enabled}"></td>
+        <td>
+            <form th:action="@{/admin/updateUser}" method="post">
+                <input type="hidden" th:name="id" th:value="${user.id}">
+                <input type="hidden" th:name="fullname" th:value="${user.name}">
+                <input type="hidden" th:name="role" th:value="${user.getRoles()}">
+                <input type="hidden" th:name="stock" th:value="${user.email}">
+                <input type="number" th:name="enabled" th:value="${user.enabled}">
+                <button type="submit">Guardar Cambios</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
